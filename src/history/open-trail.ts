@@ -1,7 +1,7 @@
 import { Notice, TAbstractFile, TFile, TFolder, WorkspaceLeaf } from "obsidian";
 import { showFolder } from "../folders/show-folder";
 import type FootPrintsPlugin from "../main";
-import { isRootLeaf } from "../workspace/panes";
+import { enforcePaneLimit, isRootLeaf } from "../workspace/panes";
 
 interface Step {
 	file: TFile | TFolder;
@@ -53,8 +53,12 @@ async function openSteps(plugin: FootPrintsPlugin, steps: Step[], from: Workspac
 	});
 	others.forEach((leaf) => leaf.detach());
 
+	// Only the end of a long trail fits within the pane limit.
+	const max = plugin.isActive() ? plugin.settings.maxPanes : 0;
+	const shown = max > 0 ? steps.slice(-max) : steps;
+
 	let leaf = anchor;
-	for (const [i, { file, nodeId }] of steps.entries()) {
+	for (const [i, { file, nodeId }] of shown.entries()) {
 		if (i > 0) leaf = workspace.createLeafBySplit(leaf, "vertical");
 		// Register before opening so this isn't recorded as a new visit.
 		plugin.recorder.assign(leaf, nodeId, file.path);
@@ -62,6 +66,7 @@ async function openSteps(plugin: FootPrintsPlugin, steps: Step[], from: Workspac
 		else await showFolder(plugin, leaf, file.path, null);
 	}
 	workspace.setActiveLeaf(leaf, { focus: true });
+	if (plugin.isActive()) enforcePaneLimit(workspace, max);
 }
 
 function asStep(file: TAbstractFile | null): TFile | TFolder | null {
