@@ -2,7 +2,7 @@ import { TFile } from "obsidian";
 import type FootPrintsPlugin from "../main";
 import { CONNECTIONS_VIEW_TYPE, ConnectionsView } from "./connections-view";
 
-/** The connections graph: its view, a command and a note context-menu item. */
+/** The connections view: the view, a command and a note context-menu item. */
 export function registerConnections(plugin: FootPrintsPlugin): void {
 	const { workspace } = plugin.app;
 	plugin.registerView(CONNECTIONS_VIEW_TYPE, (leaf) => new ConnectionsView(leaf, plugin));
@@ -32,7 +32,7 @@ export function registerConnections(plugin: FootPrintsPlugin): void {
 	);
 }
 
-/** Show the graph around `path`, reusing an open connections tab if there is one. */
+/** Show the connections of `path`, reusing an open connections tab if there is one. */
 export async function showConnections(plugin: FootPrintsPlugin, path: string): Promise<void> {
 	const { workspace } = plugin.app;
 	const existing = workspace.getLeavesOfType(CONNECTIONS_VIEW_TYPE)[0];
@@ -45,8 +45,8 @@ export async function showConnections(plugin: FootPrintsPlugin, path: string): P
 		return;
 	}
 	const leaf = workspace.getLeaf("tab");
-	const { graphDepth: depth, graphBacklinks: backlinks } = plugin.settings;
-	await leaf.setViewState({ type: CONNECTIONS_VIEW_TYPE, state: { path, depth, backlinks }, active: true });
+	const { graphDepth: depth, showAncestors: ancestors } = plugin.settings;
+	await leaf.setViewState({ type: CONNECTIONS_VIEW_TYPE, state: { path, depth, ancestors }, active: true });
 	await workspace.revealLeaf(leaf);
 	workspace.setActiveLeaf(leaf, { focus: true });
 }
