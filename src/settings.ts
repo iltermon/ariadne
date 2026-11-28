@@ -16,10 +16,10 @@ export interface FootPrintsSettings {
 	recordHistory: boolean;
 	/** Forget threads older than this many days (0 keeps everything). */
 	historyDays: number;
-	/** How many links away from the chosen note a new connections graph reaches. */
+	/** How many links away from the chosen note a new connections view reaches. */
 	graphDepth: number;
-	/** Whether new connections graphs also follow links into notes (backlinks). */
-	graphBacklinks: boolean;
+	/** New connections views also show ancestors (notes linking in); otherwise the note is the origin. */
+	showAncestors: boolean;
 }
 
 export const DEFAULT_SETTINGS: FootPrintsSettings = {
@@ -31,7 +31,7 @@ export const DEFAULT_SETTINGS: FootPrintsSettings = {
 	recordHistory: true,
 	historyDays: 30,
 	graphDepth: 2,
-	graphBacklinks: true,
+	showAncestors: false,
 };
 
 export const GRAPH_DEPTH_LIMITS = { min: 1, max: 5 };
@@ -55,7 +55,7 @@ export function sanitizeSettings(raw: Partial<FootPrintsSettings> | null | undef
 		recordHistory: bool(s.recordHistory, DEFAULT_SETTINGS.recordHistory),
 		historyDays: clampNumber(s.historyDays, LIMITS.historyDays, DEFAULT_SETTINGS.historyDays),
 		graphDepth: clampNumber(s.graphDepth, LIMITS.graphDepth, DEFAULT_SETTINGS.graphDepth),
-		graphBacklinks: bool(s.graphBacklinks, DEFAULT_SETTINGS.graphBacklinks),
+		showAncestors: bool(s.showAncestors, DEFAULT_SETTINGS.showAncestors),
 	};
 }
 
@@ -113,20 +113,20 @@ export class FootPrintsSettingTab extends PluginSettingTab {
 				}),
 			);
 
-		new Setting(containerEl).setName("Connections graph").setHeading();
+		new Setting(containerEl).setName("Connections").setHeading();
 
 		this.numberSetting(
 			"Depth",
-			`How many links away from the note a new graph reaches (${LIMITS.graphDepth.min}–${LIMITS.graphDepth.max}). You can also change it in the graph.`,
+			`How many links away from the note the connections reach (${LIMITS.graphDepth.min}–${LIMITS.graphDepth.max}). You can also change it in the view.`,
 			"graphDepth",
 		);
 
 		new Setting(containerEl)
-			.setName("Include backlinks")
-			.setDesc("Also show notes that link to the note, not only the notes it links to.")
+			.setName("Show ancestors")
+			.setDesc("Also show the notes that link to the note, branching out to its left. When off, the note is the origin and only the notes it leads to are shown.")
 			.addToggle((t) =>
-				t.setValue(this.plugin.settings.graphBacklinks).onChange(async (v) => {
-					await this.plugin.updateSettings({ graphBacklinks: v });
+				t.setValue(this.plugin.settings.showAncestors).onChange(async (v) => {
+					await this.plugin.updateSettings({ showAncestors: v });
 				}),
 			);
 

@@ -303,16 +303,16 @@
 	font-size: var(--font-ui-smaller);
 }
 
-/* ---------- Connections graph ---------- */
+/* ---------- Connections ---------- */
 
-.fp-graph {
+.fp-connections {
 	display: flex;
 	flex-direction: column;
 	padding: 0 !important;
 	overflow: hidden;
 }
 
-.fp-graph-toolbar {
+.fp-connections-toolbar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -323,7 +323,7 @@
 	color: var(--text-muted);
 }
 
-.fp-graph-title {
+.fp-connections-title {
 	font-weight: var(--font-semibold);
 	color: var(--text-normal);
 	margin-right: auto;
@@ -333,99 +333,66 @@
 	white-space: nowrap;
 }
 
-.fp-graph-depth,
-.fp-graph-backlinks {
+.fp-connections-depth,
+.fp-connections-ancestors {
 	display: inline-flex;
 	align-items: center;
 	gap: var(--size-4-1);
 }
 
-.fp-graph-depth-value {
+.fp-connections-depth-value {
 	min-width: 1.5em;
 	text-align: center;
 	color: var(--text-normal);
 	font-variant-numeric: tabular-nums;
 }
 
-.fp-graph-status {
+.fp-connections-status {
 	color: var(--text-faint);
 }
 
-.fp-graph-canvas {
-	position: relative;
+/* The body reuses the overview's tree and chip styles. */
+.fp-connections-body {
 	flex: 1;
 	min-height: 0;
+	display: flex;
 }
 
-.fp-graph-empty {
-	position: absolute;
-	inset: var(--size-4-12) var(--size-4-8) auto;
-	text-align: center;
-	color: var(--text-muted);
+/* Auto margins centre the row while it fits, and let it scroll when it doesn't. */
+.fp-connections-row {
+	display: flex;
+	align-items: center;
+	margin: auto;
+	width: max-content;
 }
 
-.fp-graph-svg {
-	display: block;
-	width: 100%;
-	height: 100%;
-	cursor: grab;
-	touch-action: none;
-	user-select: none;
+.fp-connections-side {
+	display: flex;
+	align-items: center;
 }
 
-.fp-graph-svg.is-panning {
-	cursor: grabbing;
+.fp-connections-none {
+	color: var(--text-faint);
+	font-size: var(--font-ui-small);
+	margin: 0 var(--size-4-4);
 }
 
-.fp-graph-edge {
-	stroke: var(--graph-line, var(--background-modifier-border-hover));
-	stroke-width: 1;
-	transition: opacity 120ms ease;
+/* Ancestors branch out to the left: flip the tree, then flip each chip back. */
+.fp-tree.is-mirrored,
+.fp-tree.is-mirrored .fp-chip {
+	transform: scaleX(-1);
 }
 
-.fp-graph-node {
-	cursor: pointer;
-	transition: opacity 120ms ease;
+.fp-chip.is-center {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-weight: var(--font-semibold);
 }
 
-.fp-graph-node circle {
-	fill: var(--graph-node, var(--text-muted));
+.fp-chip.is-center .fp-chip-icon {
+	color: var(--text-on-accent);
 }
 
-.fp-graph-node[data-depth="2"] circle {
-	opacity: 0.75;
-}
-
-.fp-graph-node[data-depth="3"] circle {
-	opacity: 0.55;
-}
-
-.fp-graph-node.is-center circle {
-	fill: var(--graph-node-focused, var(--interactive-accent));
-}
-
-.fp-graph-node text {
-	fill: var(--graph-text, var(--text-normal));
-	font-size: 11px;
-	text-anchor: middle;
-	pointer-events: none;
-}
-
-.fp-graph-svg.is-zoomed-out .fp-graph-node:not(.is-center, .is-focused, .is-linked) text {
-	display: none;
-}
-
-/* Hovering a note fades everything that isn't linked to it. */
-.fp-graph-svg.has-focus .fp-graph-node:not(.is-focused, .is-linked),
-.fp-graph-svg.has-focus .fp-graph-edge:not(.is-linked) {
-	opacity: 0.2;
-}
-
-.fp-graph-node.is-focused circle {
-	fill: var(--graph-node-focused, var(--interactive-accent));
-}
-
-.fp-graph-edge.is-linked {
-	stroke: var(--graph-node-focused, var(--interactive-accent));
-	stroke-width: 1.5;
+.fp-chip.is-center:hover {
+	background-color: var(--interactive-accent-hover);
 }
