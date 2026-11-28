@@ -20,18 +20,22 @@ export interface ConnectionsState {
  * branch out to the left; with them off, the note is the origin of the tree.
  */
 export class ConnectionsView extends ItemView {
-	private state: ConnectionsState;
+	/*
+	 * Member names here must not shadow Obsidian's undocumented View internals
+	 * (open, close, state, …): Obsidian calls those itself.
+	 */
+	private connections: ConnectionsState;
 	private toolbarEl: HTMLElement;
 	private bodyEl: HTMLElement;
 	private titleEl: HTMLElement;
 	private depthEl: HTMLElement;
 	private ancestorsEl: HTMLInputElement;
 	private statusEl: HTMLElement;
-	private requestRender = debounce(() => this.render(), 300, true);
+	private requestRender = debounce(() => this.renderConnections(), 300, true);
 
 	constructor(leaf: WorkspaceLeaf, private plugin: FootPrintsPlugin) {
 		super(leaf);
-		this.state = { path: "", depth: plugin.settings.graphDepth, ancestors: plugin.settings.showAncestors };
+		this.connections = { path: "", depth: plugin.settings.graphDepth, ancestors: plugin.settings.showAncestors };
 	}
 
 	getViewType(): string {
@@ -39,7 +43,7 @@ export class ConnectionsView extends ItemView {
 	}
 
 	getDisplayText(): string {
-		return this.state.path ? `Connections: ${baseName(this.state.path)}` : "Connections";
+		return this.connections.path ? `Connections: ${baseName(this.connections.path)}` : "Connections";
 	}
 
 	getIcon(): string {
@@ -47,15 +51,15 @@ export class ConnectionsView extends ItemView {
 	}
 
 	getState(): Record<string, unknown> {
-		return { ...this.state };
+		return { ...this.connections };
 	}
 
 	async setState(state: unknown, result: ViewStateResult): Promise<void> {
 		const s = (state ?? {}) as Partial<Record<keyof ConnectionsState, unknown>>;
-		if (typeof s.path === "string") this.state.path = s.path;
-		if (typeof s.depth === "number") this.state.depth = clampDepth(s.depth);
-		if (typeof s.ancestors === "boolean") this.state.ancestors = s.ancestors;
-		this.render();
+		if (typeof s.path === "string") this.connections.path = s.path;
+		if (typeof s.depth === "number") this.connections.depth = clampDepth(s.depth);
+		if (typeof s.ancestors === "boolean") this.connections.ancestors = s.ancestors;
+		this.renderConnections();
 		await super.setState(state, result);
 	}
 
@@ -72,11 +76,11 @@ export class ConnectionsView extends ItemView {
 		this.registerEvent(vault.on("delete", this.requestRender));
 		this.registerEvent(
 			vault.on("rename", (file, oldPath) => {
-				if (oldPath === this.state.path) this.setCenter(file.path);
+				if (oldPath === this.connections.path) this.setCenter(file.path);
 				else this.requestRender();
 			}),
 		);
-		this.render();
+		this.renderConnections();
 	}
 
 	async onClose(): Promise<void> {
@@ -85,7 +89,7 @@ export class ConnectionsView extends ItemView {
 
 	/** Show the connections of another note, keeping depth and ancestors. */
 	setCenter(path: string): void {
-		this.update({ path });
+		this.applyChange({ path });
 	}
 
 	private buildToolbar(bar: HTMLElement): void {
@@ -98,8 +102,8 @@ export class ConnectionsView extends ItemView {
 		this.depthEl = depth.createSpan({ cls: "fp-connections-depth-value" });
 		const more = depth.createEl("button", { cls: "clickable-icon", attr: { "aria-label": "More links away" } });
 		setIcon(more, "plus");
-		less.addEventListener("click", () => this.update({ depth: this.state.depth - 1 }));
-		more.addEventListener("click", () => this.update({ depth: this.state.depth + 1 }));
+		less.addEventListener("click", () => this.applyChange({ depth: this.connections.depth - 1 }));
+		more.addEventListener("click", () => this.applyChange({ depth: this.connections.depth + 1 }));
 
 		const ancestors = bar.createEl("label", {
 			cls: "fp-connections-ancestors",
@@ -107,20 +111,20 @@ export class ConnectionsView extends ItemView {
 		});
 		this.ancestorsEl = ancestors.createEl("input", { type: "checkbox" });
 		ancestors.appendText("Ancestors");
-		this.ancestorsEl.addEventListener("change", () => this.update({ ancestors: this.ancestorsEl.checked }));
+		this.ancestorsEl.addEventListener("change", () => this.applyChange({ ancestors: this.ancestorsEl.checked }));
 
 		this.statusEl = bar.createDiv({ cls: "fp-connections-status" });
 	}
 
-	private update(patch: Partial<ConnectionsState>): void {
-		this.state = { ...this.state, ...patch, depth: clampDepth(patch.depth ?? this.state.depth) };
-		this.render();
+	private applyChange(patch: Partial<ConnectionsState>): void {
+		this.connections = { ...this.connections, ...patch, depth: clampDepth(patch.depth ?? this.connections.depth) };
+		this.renderConnections();
 		this.app.workspace.requestSaveLayout();
 	}
 
-	private render(): void {
+	private renderConnections(): void {
 		if (!this.bodyEl) return;
-		const { path, depth, ancestors } = this.state;
+		const { path, depth, ancestors } = this.connections;
 		this.titleEl.setText(path ? baseName(path) : "");
 		this.depthEl.setText(String(depth));
 		this.ancestorsEl.checked = ancestors;
@@ -192,7 +196,7 @@ export class ConnectionsView extends ItemView {
 		setIcon(chip.createSpan({ cls: "fp-chip-icon" }), "file-text");
 		chip.createSpan({ cls: "fp-chip-title", text: baseName(path) });
 
-		chip.addEventListener("click", (evt) => this.open(path, linkOrder(chain, dir), evt));
+		chip.addEventListener("click", (evt) => this.openThread(path, linkOrder(chain, dir), evt));
 		chip.addEventListener("contextmenu", (evt) => {
 			evt.preventDefault();
 			this.showMenu(path, linkOrder(chain, dir), evt);
@@ -206,7 +210,7 @@ export class ConnectionsView extends ItemView {
 	}
 
 	/** Open the links from the centre to `path` as a thread of sideways panes. */
-	private open(path: string, thread: string[], evt: MouseEvent): void {
+	private openThread(path: string, thread: string[], evt: MouseEvent): void {
 		const file = this.app.vault.getAbstractFileByPath(path);
 		if (!(file instanceof TFile)) return;
 		if (Keymap.isModEvent(evt)) {
@@ -226,7 +230,7 @@ export class ConnectionsView extends ItemView {
 		menu.addItem((item) =>
 			item.setTitle("Open in new tab").setIcon("file-plus").onClick(() => void this.app.workspace.getLeaf("tab").openFile(file)),
 		);
-		if (path !== this.state.path) {
+		if (path !== this.connections.path) {
 			menu.addItem((item) =>
 				item.setTitle("Show connections of this note").setIcon("git-fork").onClick(() => this.setCenter(path)),
 			);
