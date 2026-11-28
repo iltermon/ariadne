@@ -16,6 +16,10 @@ export interface FootPrintsSettings {
 	recordHistory: boolean;
 	/** Forget threads older than this many days (0 keeps everything). */
 	historyDays: number;
+	/** How many links away from the chosen note a new connections graph reaches. */
+	graphDepth: number;
+	/** Whether new connections graphs also follow links into notes (backlinks). */
+	graphBacklinks: boolean;
 }
 
 export const DEFAULT_SETTINGS: FootPrintsSettings = {
@@ -26,12 +30,17 @@ export const DEFAULT_SETTINGS: FootPrintsSettings = {
 	openFoldersFromExplorer: true,
 	recordHistory: true,
 	historyDays: 30,
+	graphDepth: 2,
+	graphBacklinks: true,
 };
+
+export const GRAPH_DEPTH_LIMITS = { min: 1, max: 5 };
 
 const LIMITS = {
 	paneWidth: { min: 300, max: 2000 },
 	spineWidth: { min: 16, max: 80 },
 	historyDays: { min: 0, max: 3650 },
+	graphDepth: GRAPH_DEPTH_LIMITS,
 };
 
 export function sanitizeSettings(raw: Partial<FootPrintsSettings> | null | undefined): FootPrintsSettings {
@@ -45,6 +54,8 @@ export function sanitizeSettings(raw: Partial<FootPrintsSettings> | null | undef
 		openFoldersFromExplorer: bool(s.openFoldersFromExplorer, DEFAULT_SETTINGS.openFoldersFromExplorer),
 		recordHistory: bool(s.recordHistory, DEFAULT_SETTINGS.recordHistory),
 		historyDays: clampNumber(s.historyDays, LIMITS.historyDays, DEFAULT_SETTINGS.historyDays),
+		graphDepth: clampNumber(s.graphDepth, LIMITS.graphDepth, DEFAULT_SETTINGS.graphDepth),
+		graphBacklinks: bool(s.graphBacklinks, DEFAULT_SETTINGS.graphBacklinks),
 	};
 }
 
@@ -102,6 +113,23 @@ export class FootPrintsSettingTab extends PluginSettingTab {
 				}),
 			);
 
+		new Setting(containerEl).setName("Connections graph").setHeading();
+
+		this.numberSetting(
+			"Depth",
+			`How many links away from the note a new graph reaches (${LIMITS.graphDepth.min}–${LIMITS.graphDepth.max}). You can also change it in the graph.`,
+			"graphDepth",
+		);
+
+		new Setting(containerEl)
+			.setName("Include backlinks")
+			.setDesc("Also show notes that link to the note, not only the notes it links to.")
+			.addToggle((t) =>
+				t.setValue(this.plugin.settings.graphBacklinks).onChange(async (v) => {
+					await this.plugin.updateSettings({ graphBacklinks: v });
+				}),
+			);
+
 		new Setting(containerEl).setName("History").setHeading();
 
 		new Setting(containerEl)
@@ -129,7 +157,7 @@ export class FootPrintsSettingTab extends PluginSettingTab {
 			);
 	}
 
-	private numberSetting(name: string, desc: string, key: "paneWidth" | "spineWidth" | "historyDays"): void {
+	private numberSetting(name: string, desc: string, key: "paneWidth" | "spineWidth" | "historyDays" | "graphDepth"): void {
 		new Setting(this.containerEl)
 			.setName(name)
 			.setDesc(desc)
