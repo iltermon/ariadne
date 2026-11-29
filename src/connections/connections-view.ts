@@ -1,9 +1,9 @@
 import { debounce, ItemView, Keymap, Menu, setIcon, TFile, ViewStateResult, WorkspaceLeaf } from "obsidian";
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import { GRAPH_DEPTH_LIMITS } from "../settings";
 import { baseName, buildTree, Direction, LinkTree, linkOrder } from "./tree";
 
-export const CONNECTIONS_VIEW_TYPE = "foot-prints-connections";
+export const CONNECTIONS_VIEW_TYPE = "ariadne-connections";
 
 /** Per side. More than this is too long to scan. */
 const MAX_NODES = 300;
@@ -33,7 +33,7 @@ export class ConnectionsView extends ItemView {
 	private statusEl: HTMLElement;
 	private requestRender = debounce(() => this.renderConnections(), 300, true);
 
-	constructor(leaf: WorkspaceLeaf, private plugin: FootPrintsPlugin) {
+	constructor(leaf: WorkspaceLeaf, private plugin: AriadnePlugin) {
 		super(leaf);
 		this.connections = { path: "", depth: plugin.settings.graphDepth, ancestors: plugin.settings.showAncestors };
 	}

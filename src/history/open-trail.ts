@@ -1,6 +1,6 @@
 import { Notice, TAbstractFile, TFile, TFolder, WorkspaceLeaf } from "obsidian";
 import { showFolder } from "../folders/show-folder";
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import { isRootLeaf } from "../workspace/panes";
 
 interface Step {
@@ -13,7 +13,7 @@ interface Step {
  * Replace the main area with the thread leading to `nodeId`: its root on the
  * left, the node itself on the right. Pinned tabs are left alone.
  */
-export async function openTrail(plugin: FootPrintsPlugin, nodeId: string, from: WorkspaceLeaf): Promise<void> {
+export async function openTrail(plugin: AriadnePlugin, nodeId: string, from: WorkspaceLeaf): Promise<void> {
 	const steps = plugin.history.trail(nodeId).flatMap((node) => {
 		const file = asStep(plugin.app.vault.getAbstractFileByPath(node.path));
 		return file ? [{ file, nodeId: node.id }] : [];
@@ -25,7 +25,7 @@ export async function openTrail(plugin: FootPrintsPlugin, nodeId: string, from: 
  * Open `paths` (notes, in link order) as a new thread of sideways panes. The
  * thread is recorded in history as if each link had been followed.
  */
-export async function openPaths(plugin: FootPrintsPlugin, paths: string[], from: WorkspaceLeaf): Promise<void> {
+export async function openPaths(plugin: AriadnePlugin, paths: string[], from: WorkspaceLeaf): Promise<void> {
 	const steps: Step[] = [];
 	let parentId: string | null = null;
 	for (const path of paths) {
@@ -40,7 +40,7 @@ export async function openPaths(plugin: FootPrintsPlugin, paths: string[], from:
 	await openSteps(plugin, steps, from);
 }
 
-async function openSteps(plugin: FootPrintsPlugin, steps: Step[], from: WorkspaceLeaf): Promise<void> {
+async function openSteps(plugin: AriadnePlugin, steps: Step[], from: WorkspaceLeaf): Promise<void> {
 	const { workspace } = plugin.app;
 	if (steps.length === 0) {
 		new Notice("That note or folder no longer exists.");

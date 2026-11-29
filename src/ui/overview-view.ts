@@ -1,8 +1,8 @@
 import { debounce, ItemView, Keymap, setIcon, TFile, TFolder, WorkspaceLeaf } from "obsidian";
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import type { HistoryNode, HistoryTree } from "../history/store";
 
-export const OVERVIEW_VIEW_TYPE = "foot-prints-overview";
+export const OVERVIEW_VIEW_TYPE = "ariadne-overview";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
 	"August", "September", "October", "November", "December"];
@@ -12,7 +12,7 @@ const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 export class OverviewView extends ItemView {
 	private requestRender = debounce(() => this.render(), 200, true);
 
-	constructor(leaf: WorkspaceLeaf, private plugin: FootPrintsPlugin) {
+	constructor(leaf: WorkspaceLeaf, private plugin: AriadnePlugin) {
 		super(leaf);
 	}
 

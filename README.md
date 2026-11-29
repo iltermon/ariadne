@@ -1,4 +1,4 @@
-# Foot Prints
+# Ariadne
 
 An Obsidian plugin that brings [Tangent](https://www.tangentnotes.com)-style browsing to Obsidian.
 
@@ -13,16 +13,16 @@ Select a link in a note and the linked note opens in a **new pane to the right**
 
 ## Overview
 
-Select the footprints ribbon icon, or run **Foot Prints: Open overview**, to see a timeline of your reading. The timeline is grouped by day, and each thread is drawn as a tree. A branch appears wherever you followed more than one link from the same note.
+Select the footprints ribbon icon, or run **Ariadne: Open overview**, to see a timeline of your reading. The timeline is grouped by day, and each thread is drawn as a tree. A branch appears wherever you followed more than one link from the same note.
 
 - Select a note to reopen its whole thread, from the note where the thread started to the note you selected, as sideways panes.
 - Mod-click opens just that note in a new tab. Hover with the page-preview modifier to preview a note.
 
-History is kept **only in this vault's plugin data** (`.obsidian/plugins/foot-prints/data.json`) and is never sent anywhere. You can turn it off, choose how long to keep it, or clear it in **Settings → Foot Prints**.
+History is kept **only in this vault's plugin data** (`.obsidian/plugins/ariadne/data.json`) and is never sent anywhere. You can turn it off, choose how long to keep it, or clear it in **Settings → Ariadne**.
 
 ## Connections
 
-Run **Foot Prints: Show connections of current note**, or right-click a note and select **Show connections**, to see the notes around it drawn sideways, like the overview. The note is highlighted, and the notes it links to branch out to its right, then the notes those link to, and so on.
+Run **Ariadne: Show connections of current note**, or right-click a note and select **Show connections**, to see the notes around it drawn sideways, like the overview. The note is highlighted, and the notes it links to branch out to its right, then the notes those link to, and so on.
 
 - **Depth** sets how many links away the branches reach. Change it with the **−** and **+** buttons at the top of the view. The default is in settings.
 - **Ancestors** also shows the notes that link to the note, branching out to its left. When it's off, the note is the origin of the tree.
@@ -38,7 +38,7 @@ There are three ways to open a folder as a pane:
 
 - Select a folder name in the file explorer. The folder still expands or collapses as usual. You can turn this off in settings.
 - Right-click a folder and select **Open as pane**.
-- Run **Foot Prints: Open folder as pane**.
+- Run **Ariadne: Open folder as pane**.
 
 ## Commands
 
@@ -68,13 +68,13 @@ Sideways panes are turned off on phones, because phones show one pane at a time.
 
 1. Install **BRAT** from **Settings → Community plugins → Browse** and turn it on.
 2. Run **BRAT: Add a beta plugin for testing** and enter `iltermon/foot-prints`.
-3. Turn on **Foot Prints** in **Settings → Community plugins**.
+3. Turn on **Ariadne** in **Settings → Community plugins**.
 
 BRAT checks for new releases and updates the plugin for you.
 
 ### Manually
 
-Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/iltermon/foot-prints/releases/latest). Put them in `<Vault>/.obsidian/plugins/foot-prints/`, then turn on the plugin.
+Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/iltermon/foot-prints/releases/latest). Put them in `<Vault>/.obsidian/plugins/ariadne/`, then turn on the plugin.
 
 ## Releasing
 
@@ -93,4 +93,4 @@ npm run build   # type-check + production build
 npm run lint
 ```
 
-To test the plugin, copy `main.js`, `manifest.json` and `styles.css` to `<Vault>/.obsidian/plugins/foot-prints/`. Then reload Obsidian and turn on the plugin in **Settings → Community plugins**.
+To test the plugin, copy `main.js`, `manifest.json` and `styles.css` to `<Vault>/.obsidian/plugins/ariadne/`. Then reload Obsidian and turn on the plugin in **Settings → Community plugins**.

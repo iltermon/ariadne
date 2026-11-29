@@ -1,1 +1,1 @@
-export const FOLDER_VIEW_TYPE = "foot-prints-folder";
+export const FOLDER_VIEW_TYPE = "ariadne-folder";

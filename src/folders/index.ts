@@ -1,14 +1,14 @@
 import { FuzzySuggestModal, TFolder } from "obsidian";
 import { FOLDER_VIEW_TYPE } from "../constants";
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import { FolderView } from "./folder-view";
 import { openFolder } from "./show-folder";
 
 /** Folder panes: the view, the explorer hook, a context-menu item and a command. */
-export function registerFolders(plugin: FootPrintsPlugin): void {
+export function registerFolders(plugin: AriadnePlugin): void {
 	const { workspace } = plugin.app;
 	plugin.registerView(FOLDER_VIEW_TYPE, (leaf) => new FolderView(leaf, plugin));
-	plugin.registerHoverLinkSource(FOLDER_VIEW_TYPE, { display: "Foot Prints folder panes", defaultMod: false });
+	plugin.registerHoverLinkSource(FOLDER_VIEW_TYPE, { display: "Ariadne folder panes", defaultMod: false });
 
 	plugin.registerEvent(
 		workspace.on("file-menu", (menu, file) => {
@@ -45,7 +45,7 @@ export function registerFolders(plugin: FootPrintsPlugin): void {
 }
 
 class FolderSuggestModal extends FuzzySuggestModal<TFolder> {
-	constructor(private plugin: FootPrintsPlugin) {
+	constructor(private plugin: AriadnePlugin) {
 		super(plugin.app);
 		this.setPlaceholder("Open folder as pane…");
 	}

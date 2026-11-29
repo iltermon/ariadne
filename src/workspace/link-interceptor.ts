@@ -1,5 +1,5 @@
 import { getLinkpath, OpenViewState, PaneType, Workspace, WorkspaceLeaf } from "obsidian";
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import { visibleLeaf } from "../types";
 import { closePanesAfter, filePathOf, isRootLeaf, paneIndexOf, rootPanes } from "./panes";
 
@@ -10,7 +10,7 @@ type OpenLinkText = Workspace["openLinkText"];
  * to the right of the note it was clicked in. Modifier clicks (new tab, split,
  * window) are left to Obsidian.
  */
-export function installLinkInterceptor(plugin: FootPrintsPlugin): void {
+export function installLinkInterceptor(plugin: AriadnePlugin): void {
 	const workspace = plugin.app.workspace;
 	// eslint-disable-next-line @typescript-eslint/unbound-method -- re-bound via .call below
 	const original: OpenLinkText = workspace.openLinkText;
@@ -29,7 +29,7 @@ export function installLinkInterceptor(plugin: FootPrintsPlugin): void {
 			try {
 				if (source && (await openSideways(plugin, source, linktext, sourcePath, openHere))) return;
 			} catch (err) {
-				console.error("Foot prints: falling back to default link opening", err);
+				console.error("Ariadne: falling back to default link opening", err);
 			}
 		}
 		return original.call(this, linktext, sourcePath, newLeaf, state);
@@ -45,7 +45,7 @@ export function installLinkInterceptor(plugin: FootPrintsPlugin): void {
  * The main-area leaf a link was clicked in, or null for links from the sidebar,
  * hover popovers, etc. (those keep their default behavior).
  */
-function sourceLeaf(plugin: FootPrintsPlugin, sourcePath: string): WorkspaceLeaf | null {
+function sourceLeaf(plugin: AriadnePlugin, sourcePath: string): WorkspaceLeaf | null {
 	const { workspace } = plugin.app;
 	const leaf = workspace.getMostRecentLeaf(workspace.rootSplit);
 	if (!leaf || !isRootLeaf(workspace, leaf) || filePathOf(leaf) !== sourcePath) return null;
@@ -53,7 +53,7 @@ function sourceLeaf(plugin: FootPrintsPlugin, sourcePath: string): WorkspaceLeaf
 }
 
 async function openSideways(
-	plugin: FootPrintsPlugin,
+	plugin: AriadnePlugin,
 	source: WorkspaceLeaf,
 	linktext: string,
 	sourcePath: string,

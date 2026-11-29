@@ -1,5 +1,5 @@
 import { WorkspaceLeaf } from "obsidian";
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import { visibleLeaf } from "../types";
 import { closePanesAfter, isRootLeaf, paneIndexOf, pathOf, rootPanes } from "./panes";
 
@@ -9,7 +9,7 @@ import { closePanesAfter, isRootLeaf, paneIndexOf, pathOf, rootPanes } from "./p
  * (or outside the main area) `source` itself navigates.
  */
 export async function openBeside(
-	plugin: FootPrintsPlugin,
+	plugin: AriadnePlugin,
 	source: WorkspaceLeaf,
 	path: string,
 	open: (leaf: WorkspaceLeaf) => Promise<unknown>,

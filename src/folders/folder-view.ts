@@ -1,6 +1,6 @@
 import { debounce, ItemView, Keymap, setIcon, TAbstractFile, TFile, TFolder, ViewStateResult, WorkspaceLeaf } from "obsidian";
 import { FOLDER_VIEW_TYPE } from "../constants";
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import { visibleLeaf } from "../types";
 import { openBeside } from "../workspace/open-beside";
 import { paneIndexOf, pathOf, rootPanes } from "../workspace/panes";
@@ -15,7 +15,7 @@ export class FolderView extends ItemView {
 	navigation = true;
 	private requestRender = debounce(() => this.render(), 100, true);
 
-	constructor(leaf: WorkspaceLeaf, private plugin: FootPrintsPlugin) {
+	constructor(leaf: WorkspaceLeaf, private plugin: AriadnePlugin) {
 		super(leaf);
 	}
 

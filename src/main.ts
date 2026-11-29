@@ -5,15 +5,15 @@ import { registerConnections } from "./connections";
 import { openPaths, openTrail } from "./history/open-trail";
 import { HistoryRecorder } from "./history/recorder";
 import { HistoryData, HistoryStore } from "./history/store";
-import { FootPrintsSettings, FootPrintsSettingTab, sanitizeSettings } from "./settings";
+import { AriadneSettings, AriadneSettingTab, sanitizeSettings } from "./settings";
 import { OVERVIEW_VIEW_TYPE, OverviewView } from "./ui/overview-view";
 import { installLinkInterceptor } from "./workspace/link-interceptor";
 import { PaneStack } from "./workspace/pane-stack";
 
-type StoredData = Partial<FootPrintsSettings> & { history?: Partial<HistoryData> };
+type StoredData = Partial<AriadneSettings> & { history?: Partial<HistoryData> };
 
-export default class FootPrintsPlugin extends Plugin {
-	settings: FootPrintsSettings;
+export default class AriadnePlugin extends Plugin {
+	settings: AriadneSettings;
 	history: HistoryStore;
 	recorder: HistoryRecorder;
 	private paneStack: PaneStack;
@@ -36,10 +36,10 @@ export default class FootPrintsPlugin extends Plugin {
 		registerFolders(this);
 		registerConnections(this);
 		this.registerView(OVERVIEW_VIEW_TYPE, (leaf) => new OverviewView(leaf, this));
-		this.registerHoverLinkSource(OVERVIEW_VIEW_TYPE, { display: "Foot Prints overview", defaultMod: false });
+		this.registerHoverLinkSource(OVERVIEW_VIEW_TYPE, { display: "Ariadne overview", defaultMod: false });
 		this.addRibbonIcon("footprints", "Open overview", () => void this.openOverview());
 		registerCommands(this);
-		this.addSettingTab(new FootPrintsSettingTab(this.app, this));
+		this.addSettingTab(new AriadneSettingTab(this.app, this));
 	}
 
 	/** Phones only ever show one pane, so the sideways layout makes no sense there. */
@@ -47,7 +47,7 @@ export default class FootPrintsPlugin extends Plugin {
 		return this.settings.enabled && !Platform.isPhone;
 	}
 
-	async updateSettings(patch: Partial<FootPrintsSettings>): Promise<void> {
+	async updateSettings(patch: Partial<AriadneSettings>): Promise<void> {
 		this.settings = sanitizeSettings({ ...this.settings, ...patch });
 		this.history.prune(this.settings.historyDays);
 		await this.persist();

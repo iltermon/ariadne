@@ -1,6 +1,6 @@
 {
-	"id": "foot-prints",
-	"name": "Foot Prints",
+	"id": "ariadne",
+	"name": "Ariadne",
 	"version": "1.1.2",
 	"minAppVersion": "1.4.4",
 	"description": "Open linked notes side by side in a sideways expanding stack of panes, inspired by Tangent.",

@@ -1,5 +1,5 @@
 import { TFile, TFolder, WorkspaceLeaf } from "obsidian";
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import { filePathOf, isRootLeaf, pathOf } from "../workspace/panes";
 import { HistoryStore } from "./store";
 
@@ -17,7 +17,7 @@ export class HistoryRecorder {
 	private leafPaths = new WeakMap<WorkspaceLeaf, string>();
 	private pending: { parentId: string; at: number } | null = null;
 
-	constructor(private plugin: FootPrintsPlugin, private store: HistoryStore) {}
+	constructor(private plugin: AriadnePlugin, private store: HistoryStore) {}
 
 	load(): void {
 		const { workspace, vault } = this.plugin.app;
