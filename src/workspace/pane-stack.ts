@@ -45,7 +45,7 @@ export class PaneStack {
 		);
 		// Scroll events don't bubble, so listen in the capture phase.
 		this.plugin.registerDomEvent(
-			document,
+			activeDocument,
 			"scroll",
 			(evt) => {
 				if (evt.target === this.rootEl) this.scheduleStackingUpdate();

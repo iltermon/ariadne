@@ -30,7 +30,7 @@ export function registerFolders(plugin: AriadnePlugin): void {
 
 	// Selecting a folder name in the file explorer also opens it as a pane. The
 	// explorer still expands/collapses it as usual.
-	plugin.registerDomEvent(document, "click", (evt) => {
+	plugin.registerDomEvent(activeDocument, "click", (evt) => {
 		if (!plugin.settings.openFoldersFromExplorer || !plugin.isActive()) return;
 		if (evt.button !== 0 || evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) return;
 		const target = evt.target;
