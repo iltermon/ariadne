@@ -76,14 +76,6 @@ BRAT checks for new releases and updates the plugin for you.
 
 Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/iltermon/ariadne/releases/latest). Put them in `<Vault>/.obsidian/plugins/ariadne/`, then turn on the plugin.
 
-### Upgrading from Foot Prints
-
-Ariadne was called Foot Prints before version 2.0.0. Its plugin id changed from `foot-prints` to `ariadne`, so Obsidian installs it as a new plugin and your settings and history don't carry over on their own. To keep them:
-
-1. Install Ariadne, then close Obsidian.
-2. Copy `data.json` from `<Vault>/.obsidian/plugins/foot-prints/` to `<Vault>/.obsidian/plugins/ariadne/`.
-3. Open Obsidian, turn on **Ariadne**, then turn off and uninstall **Foot Prints**.
-
 ## Releasing
 
 1. Bump the version with `npm version patch` (or `minor` or `major`). This updates `manifest.json` and `versions.json`.
