@@ -67,14 +67,14 @@ Sideways panes are turned off on phones, because phones show one pane at a time.
 ### With BRAT (beta)
 
 1. Install **BRAT** from **Settings → Community plugins → Browse** and turn it on.
-2. Run **BRAT: Add a beta plugin for testing** and enter `iltermon/foot-prints`.
+2. Run **BRAT: Add a beta plugin for testing** and enter `iltermon/ariadne`.
 3. Turn on **Ariadne** in **Settings → Community plugins**.
 
 BRAT checks for new releases and updates the plugin for you.
 
 ### Manually
 
-Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/iltermon/foot-prints/releases/latest). Put them in `<Vault>/.obsidian/plugins/ariadne/`, then turn on the plugin.
+Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/iltermon/ariadne/releases/latest). Put them in `<Vault>/.obsidian/plugins/ariadne/`, then turn on the plugin.
 
 ## Releasing
 
