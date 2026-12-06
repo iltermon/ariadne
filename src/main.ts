@@ -4,6 +4,7 @@ import { registerFolders } from "./folders";
 import { registerConnections } from "./connections";
 import { openPaths, openTrail } from "./history/open-trail";
 import { HistoryRecorder } from "./history/recorder";
+import { loadLegacyData } from "./migration";
 import { HistoryData, HistoryStore } from "./history/store";
 import { AriadneSettings, AriadneSettingTab, sanitizeSettings } from "./settings";
 import { OVERVIEW_VIEW_TYPE, OverviewView } from "./ui/overview-view";
@@ -20,7 +21,13 @@ export default class AriadnePlugin extends Plugin {
 	private requestSave = debounce(() => void this.persist(), 2000, true);
 
 	async onload() {
-		const data = (await this.loadData()) as StoredData | null;
+		let data = (await this.loadData()) as StoredData | null;
+		let migrated = false;
+		if (!data) {
+			// First run after the rename from Foot Prints: adopt its settings and history.
+			data = (await loadLegacyData(this)) as StoredData | null;
+			migrated = data !== null;
+		}
 		this.settings = sanitizeSettings(data);
 		this.history = new HistoryStore();
 		this.history.load(data?.history, this.settings.historyDays);
@@ -40,6 +47,7 @@ export default class AriadnePlugin extends Plugin {
 		this.addRibbonIcon("footprints", "Open overview", () => void this.openOverview());
 		registerCommands(this);
 		this.addSettingTab(new AriadneSettingTab(this.app, this));
+		if (migrated) await this.persist();
 	}
 
 	/** Phones only ever show one pane, so the sideways layout makes no sense there. */
