@@ -16,6 +16,10 @@ export interface FootPrintsSettings {
 	recordHistory: boolean;
 	/** Forget threads older than this many days (0 keeps everything). */
 	historyDays: number;
+	/** How many links away from the chosen note a new connections view reaches. */
+	graphDepth: number;
+	/** New connections views also show ancestors (notes linking in); otherwise the note is the origin. */
+	showAncestors: boolean;
 }
 
 export const DEFAULT_SETTINGS: FootPrintsSettings = {
@@ -26,12 +30,17 @@ export const DEFAULT_SETTINGS: FootPrintsSettings = {
 	openFoldersFromExplorer: true,
 	recordHistory: true,
 	historyDays: 30,
+	graphDepth: 2,
+	showAncestors: false,
 };
+
+export const GRAPH_DEPTH_LIMITS = { min: 1, max: 5 };
 
 const LIMITS = {
 	paneWidth: { min: 300, max: 2000 },
 	spineWidth: { min: 16, max: 80 },
 	historyDays: { min: 0, max: 3650 },
+	graphDepth: GRAPH_DEPTH_LIMITS,
 };
 
 export function sanitizeSettings(raw: Partial<FootPrintsSettings> | null | undefined): FootPrintsSettings {
@@ -45,6 +54,8 @@ export function sanitizeSettings(raw: Partial<FootPrintsSettings> | null | undef
 		openFoldersFromExplorer: bool(s.openFoldersFromExplorer, DEFAULT_SETTINGS.openFoldersFromExplorer),
 		recordHistory: bool(s.recordHistory, DEFAULT_SETTINGS.recordHistory),
 		historyDays: clampNumber(s.historyDays, LIMITS.historyDays, DEFAULT_SETTINGS.historyDays),
+		graphDepth: clampNumber(s.graphDepth, LIMITS.graphDepth, DEFAULT_SETTINGS.graphDepth),
+		showAncestors: bool(s.showAncestors, DEFAULT_SETTINGS.showAncestors),
 	};
 }
 
@@ -102,6 +113,23 @@ export class FootPrintsSettingTab extends PluginSettingTab {
 				}),
 			);
 
+		new Setting(containerEl).setName("Connections").setHeading();
+
+		this.numberSetting(
+			"Depth",
+			`How many links away from the note the connections reach (${LIMITS.graphDepth.min}–${LIMITS.graphDepth.max}). You can also change it in the view.`,
+			"graphDepth",
+		);
+
+		new Setting(containerEl)
+			.setName("Show ancestors")
+			.setDesc("Also show the notes that link to the note, branching out to its left. When off, the note is the origin and only the notes it leads to are shown.")
+			.addToggle((t) =>
+				t.setValue(this.plugin.settings.showAncestors).onChange(async (v) => {
+					await this.plugin.updateSettings({ showAncestors: v });
+				}),
+			);
+
 		new Setting(containerEl).setName("History").setHeading();
 
 		new Setting(containerEl)
@@ -129,7 +157,7 @@ export class FootPrintsSettingTab extends PluginSettingTab {
 			);
 	}
 
-	private numberSetting(name: string, desc: string, key: "paneWidth" | "spineWidth" | "historyDays"): void {
+	private numberSetting(name: string, desc: string, key: "paneWidth" | "spineWidth" | "historyDays" | "graphDepth"): void {
 		new Setting(this.containerEl)
 			.setName(name)
 			.setDesc(desc)

@@ -1,7 +1,8 @@
 import { debounce, Platform, Plugin, WorkspaceLeaf } from "obsidian";
 import { registerCommands } from "./commands";
 import { registerFolders } from "./folders";
-import { openTrail } from "./history/open-trail";
+import { registerConnections } from "./connections";
+import { openPaths, openTrail } from "./history/open-trail";
 import { HistoryRecorder } from "./history/recorder";
 import { HistoryData, HistoryStore } from "./history/store";
 import { FootPrintsSettings, FootPrintsSettingTab, sanitizeSettings } from "./settings";
@@ -33,6 +34,7 @@ export default class FootPrintsPlugin extends Plugin {
 		installLinkInterceptor(this);
 
 		registerFolders(this);
+		registerConnections(this);
 		this.registerView(OVERVIEW_VIEW_TYPE, (leaf) => new OverviewView(leaf, this));
 		this.registerHoverLinkSource(OVERVIEW_VIEW_TYPE, { display: "Foot Prints overview", defaultMod: false });
 		this.addRibbonIcon("footprints", "Open overview", () => void this.openOverview());
@@ -63,6 +65,10 @@ export default class FootPrintsPlugin extends Plugin {
 
 	openTrail(nodeId: string, from: WorkspaceLeaf): Promise<void> {
 		return openTrail(this, nodeId, from);
+	}
+
+	openPaths(paths: string[], from: WorkspaceLeaf): Promise<void> {
+		return openPaths(this, paths, from);
 	}
 
 	private async persist(): Promise<void> {

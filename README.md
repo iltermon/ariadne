@@ -20,6 +20,16 @@ Select the footprints ribbon icon, or run **Foot Prints: Open overview**, to see
 
 History is kept **only in this vault's plugin data** (`.obsidian/plugins/foot-prints/data.json`) and is never sent anywhere. You can turn it off, choose how long to keep it, or clear it in **Settings → Foot Prints**.
 
+## Connections
+
+Run **Foot Prints: Show connections of current note**, or right-click a note and select **Show connections**, to see the notes around it drawn sideways, like the overview. The note is highlighted, and the notes it links to branch out to its right, then the notes those link to, and so on.
+
+- **Depth** sets how many links away the branches reach. Change it with the **−** and **+** buttons at the top of the view. The default is in settings.
+- **Ancestors** also shows the notes that link to the note, branching out to its left. When it's off, the note is the origin of the tree.
+- Select a note to open the links between it and the highlighted note as sideways panes, in the order the links run. Mod-click opens just that note in a new tab. Right-click a note to show its connections instead.
+
+Each note appears once, at its shortest distance from the highlighted note. Only notes are shown, not attachments.
+
 ## Folders
 
 Folders can open as panes too. A folder pane lists the folder's notes and subfolders. Selecting an entry opens it in a pane to the right, and the entry that's open there is highlighted. Folders are part of your threads, so they appear in the overview with a folder icon.
@@ -36,6 +46,7 @@ There are three ways to open a folder as a pane:
 | --- | --- |
 | Open overview | Show the history timeline |
 | Open folder as pane | Pick a folder to open as a pane |
+| Show connections of current note | Show the notes linked to the current note, sideways |
 | Toggle sideways panes | Turn the sideways layout on or off |
 | Close panes to the right | Close every pane after the current one |
 | Focus previous pane / Focus next pane | Move between panes |
@@ -46,6 +57,7 @@ There are three ways to open a folder as a pane:
 - **Pane width**: the width of each pane in pixels.
 - **Stack panes** and **Spine width**: whether off-screen panes collapse into spines, and how wide the spines are.
 - **Open folders from the file explorer**: whether selecting a folder in the file explorer opens it as a pane.
+- **Depth** and **Show ancestors**: defaults for the connections view.
 - **Record history**, **Keep history for**, **Clear history**: control the overview's history.
 
 Sideways panes are turned off on phones, because phones show one pane at a time.

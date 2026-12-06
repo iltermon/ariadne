@@ -94,8 +94,9 @@ export class HistoryRecorder {
 	}
 
 	/** Mark `leaf` as showing an existing history node (used when reopening a trail). */
-	assign(leaf: WorkspaceLeaf, nodeId: string, path: string): void {
-		this.leafNodes.set(leaf, nodeId);
+	assign(leaf: WorkspaceLeaf, nodeId: string | null, path: string): void {
+		if (nodeId) this.leafNodes.set(leaf, nodeId);
+		else this.leafNodes.delete(leaf);
 		this.leafPaths.set(leaf, path);
 	}
 
