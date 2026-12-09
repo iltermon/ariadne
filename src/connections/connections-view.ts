@@ -1,6 +1,7 @@
 import { debounce, ItemView, Keymap, Menu, setIcon, TFile, ViewStateResult, WorkspaceLeaf } from "obsidian";
 import type AriadnePlugin from "../main";
 import { GRAPH_DEPTH_LIMITS } from "../settings";
+import { showPaths } from "./paths-view";
 import { baseName, buildTree, Direction, LinkTree, linkOrder } from "./tree";
 
 export const CONNECTIONS_VIEW_TYPE = "ariadne-connections";
@@ -233,6 +234,12 @@ export class ConnectionsView extends ItemView {
 		if (path !== this.connections.path) {
 			menu.addItem((item) =>
 				item.setTitle("Show connections of this note").setIcon("git-fork").onClick(() => this.setCenter(path)),
+			);
+			menu.addItem((item) =>
+				item
+					.setTitle(`Find all paths from ${baseName(this.connections.path)}`)
+					.setIcon("route")
+					.onClick(() => void showPaths(this.plugin, this.connections.path, path)),
 			);
 		}
 		menu.showAtMouseEvent(evt);

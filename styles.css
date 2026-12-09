@@ -396,3 +396,73 @@
 .fp-chip.is-center:hover {
 	background-color: var(--interactive-accent-hover);
 }
+
+/* ---------- Paths between two notes ---------- */
+
+.fp-paths-ends {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-4-1);
+	margin-right: auto;
+	min-width: 0;
+}
+
+.fp-paths-end {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	font-weight: var(--font-semibold);
+	max-width: 16em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.fp-paths-end.is-empty {
+	color: var(--text-muted);
+	font-weight: var(--font-normal);
+}
+
+.fp-paths-body {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+}
+
+.fp-paths-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	padding: var(--size-4-4);
+	width: max-content;
+	min-width: 100%;
+}
+
+.fp-paths-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-1);
+	padding: var(--size-4-1) 0;
+	border-bottom: var(--divider-width, 1px) solid var(--background-modifier-border);
+}
+
+.fp-paths-length {
+	min-width: 4.5em;
+	color: var(--text-faint);
+	font-size: var(--font-ui-small);
+	font-variant-numeric: tabular-nums;
+}
+
+.fp-paths-step {
+	display: inline-flex;
+	color: var(--text-muted);
+}
+
+.fp-paths-step.is-in {
+	color: var(--text-faint);
+}
+
+.fp-paths-step svg {
+	width: var(--icon-s, 16px);
+	height: var(--icon-s, 16px);
+}
