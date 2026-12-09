@@ -30,6 +30,18 @@ Run **Foot Prints: Show connections of current note**, or right-click a note and
 
 Each note appears once, at its shortest distance from the highlighted note. Only notes are shown, not attachments.
 
+### Paths between two notes
+
+To see how two notes are connected, run **Foot Prints: Find paths between notes** (it starts from the current note and asks for the other one), right-click a note and select **Find paths to another note**, or select two notes in the file explorer, right-click and select **Find paths between these notes**. In the connections view, right-click a note to find every path from the highlighted note to it.
+
+Each path is a row of notes, from the first note to the second. Arrows show which way each link runs: → means the note links to the next one, ← means the next one links back.
+
+- **Follow link direction**: when it's off (the default), backlinks count as steps too. Turn it on to see only the paths you could follow by clicking links.
+- **Extra steps**: also show paths up to this many links longer than the shortest one.
+- Select a note in a path to open the path up to that note as sideways panes, or select the footprints button at the start of a row to open the whole path. Select either note at the top to change it, or the arrows between them to swap them.
+
+At most 100 paths are shown, shortest first.
+
 ## Folders
 
 Folders can open as panes too. A folder pane lists the folder's notes and subfolders. Selecting an entry opens it in a pane to the right, and the entry that's open there is highlighted. Folders are part of your threads, so they appear in the overview with a folder icon.
@@ -47,6 +59,7 @@ There are three ways to open a folder as a pane:
 | Open overview | Show the history timeline |
 | Open folder as pane | Pick a folder to open as a pane |
 | Show connections of current note | Show the notes linked to the current note, sideways |
+| Find paths between notes | Show the paths of links between the current note and another |
 | Toggle sideways panes | Turn the sideways layout on or off |
 | Close panes to the right | Close every pane after the current one |
 | Focus previous pane / Focus next pane | Move between panes |

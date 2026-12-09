@@ -55,12 +55,12 @@ const isNote = (path: string) => path.endsWith(".md");
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const byName = (a: string, b: string) => collator.compare(baseName(a), baseName(b));
 
-function outgoingLinks(app: App): (path: string) => string[] {
+export function outgoingLinks(app: App): (path: string) => string[] {
 	const resolved = app.metadataCache.resolvedLinks;
 	return (path) => Object.keys(resolved[path] ?? {}).filter((t) => isNote(t) && t !== path).sort(byName);
 }
 
-function incomingLinks(app: App): (path: string) => string[] {
+export function incomingLinks(app: App): (path: string) => string[] {
 	const incoming = new Map<string, string[]>();
 	for (const [source, targets] of Object.entries(app.metadataCache.resolvedLinks)) {
 		if (!isNote(source)) continue;
