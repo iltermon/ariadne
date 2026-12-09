@@ -22,6 +22,8 @@ export interface PathOptions {
 	extra: number;
 	/** Stop after this many paths. */
 	maxPaths: number;
+	/** Notes a path may not pass through. The two ends are always allowed. */
+	skip?: (path: string) => boolean;
 }
 
 export interface PathResult {
@@ -47,11 +49,13 @@ export function findNotePaths(app: App, from: string, to: string, options: PathO
  * than the shortest one, shortest first. Pure, so it can run on any graph.
  */
 export function findPaths(out: Neighbours, inc: Neighbours, from: string, to: string, options: PathOptions): PathResult {
-	const { directed, extra, maxPaths } = options;
+	const { directed, extra, maxPaths, skip } = options;
 	if (from === to) return { paths: [{ notes: [from], kinds: [] }], shortest: 0, truncated: false };
 
-	const forward: Neighbours = directed ? out : (p) => union(out(p), inc(p));
-	const backward: Neighbours = directed ? inc : forward;
+	const allowed = (p: string) => p === from || p === to || !skip?.(p);
+	const keep = (n: Neighbours): Neighbours => (skip ? (p) => n(p).filter(allowed) : n);
+	const forward: Neighbours = keep(directed ? out : (p) => union(out(p), inc(p)));
+	const backward: Neighbours = keep(directed ? inc : (p) => union(out(p), inc(p)));
 
 	// Distance from every note to the target, walking links backwards.
 	const toTarget = new Map([[to, 0]]);

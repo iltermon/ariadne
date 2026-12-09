@@ -42,6 +42,16 @@ Each path is a row of notes, from the first note to the second. Arrows show whic
 
 At most 100 paths are shown, shortest first.
 
+#### Excluding notes
+
+Index notes that link to everything, like a folder note listing every person, make every path go through them. To keep paths from passing through such notes:
+
+- **Skip folder notes** leaves out every note named like the folder it's in, such as `Kisiler/Kisiler`.
+- **Excluded notes** is a list, one per line: a note's name or path (`Kisiler`, `People/Kisiler`), a folder ending in `/` (`Index/`) for every note inside it, or a tag (`#index`) for every note with it or a tag under it.
+- Right-click a note in a path and select **Exclude from paths** to add it to the list.
+
+Both are in settings, under **Paths**, and in the Paths view behind the settings button next to **Skip excluded**. Turn off **Skip excluded** to see every path again. You can still find paths from or to an excluded note.
+
 ## Folders
 
 Folders can open as panes too. A folder pane lists the folder's notes and subfolders. Selecting an entry opens it in a pane to the right, and the entry that's open there is highlighted. Folders are part of your threads, so they appear in the overview with a folder icon.
@@ -71,6 +81,7 @@ There are three ways to open a folder as a pane:
 - **Stack panes** and **Spine width**: whether off-screen panes collapse into spines, and how wide the spines are.
 - **Open folders from the file explorer**: whether selecting a folder in the file explorer opens it as a pane.
 - **Depth** and **Show ancestors**: defaults for the connections view.
+- **Skip folder notes** and **Excluded notes**: notes that paths don't pass through.
 - **Record history**, **Keep history for**, **Clear history**: control the overview's history.
 
 Sideways panes are turned off on phones, because phones show one pane at a time.

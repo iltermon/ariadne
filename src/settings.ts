@@ -1,4 +1,5 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
+import { renderExclusionSettings } from "./connections/exclusion-settings";
 import type AriadnePlugin from "./main";
 
 export interface AriadneSettings {
@@ -20,6 +21,10 @@ export interface AriadneSettings {
 	graphDepth: number;
 	/** New connections views also show ancestors (notes linking in); otherwise the note is the origin. */
 	showAncestors: boolean;
+	/** Notes the path search walks around: names, paths, `Folder/` or `#tag`, one per entry. */
+	pathExcludes: string[];
+	/** The path search also walks around folder notes (a note named like its folder). */
+	skipFolderNotes: boolean;
 }
 
 export const DEFAULT_SETTINGS: AriadneSettings = {
@@ -32,6 +37,8 @@ export const DEFAULT_SETTINGS: AriadneSettings = {
 	historyDays: 30,
 	graphDepth: 2,
 	showAncestors: false,
+	pathExcludes: [],
+	skipFolderNotes: false,
 };
 
 export const GRAPH_DEPTH_LIMITS = { min: 1, max: 5 };
@@ -56,6 +63,10 @@ export function sanitizeSettings(raw: Partial<AriadneSettings> | null | undefine
 		historyDays: clampNumber(s.historyDays, LIMITS.historyDays, DEFAULT_SETTINGS.historyDays),
 		graphDepth: clampNumber(s.graphDepth, LIMITS.graphDepth, DEFAULT_SETTINGS.graphDepth),
 		showAncestors: bool(s.showAncestors, DEFAULT_SETTINGS.showAncestors),
+		pathExcludes: Array.isArray(s.pathExcludes)
+			? s.pathExcludes.filter((r): r is string => typeof r === "string" && r.trim().length > 0).map((r) => r.trim())
+			: [],
+		skipFolderNotes: bool(s.skipFolderNotes, DEFAULT_SETTINGS.skipFolderNotes),
 	};
 }
 
@@ -129,6 +140,9 @@ export class AriadneSettingTab extends PluginSettingTab {
 					await this.plugin.updateSettings({ showAncestors: v });
 				}),
 			);
+
+		new Setting(containerEl).setName("Paths").setHeading();
+		renderExclusionSettings(containerEl, this.plugin);
 
 		new Setting(containerEl).setName("History").setHeading();
 
