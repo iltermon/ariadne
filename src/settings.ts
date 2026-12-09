@@ -1,7 +1,7 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
-import type FootPrintsPlugin from "./main";
+import type AriadnePlugin from "./main";
 
-export interface FootPrintsSettings {
+export interface AriadneSettings {
 	/** Open links in a new pane to the right instead of replacing the current note. */
 	enabled: boolean;
 	/** Width of each pane, in pixels. */
@@ -22,7 +22,7 @@ export interface FootPrintsSettings {
 	showAncestors: boolean;
 }
 
-export const DEFAULT_SETTINGS: FootPrintsSettings = {
+export const DEFAULT_SETTINGS: AriadneSettings = {
 	enabled: true,
 	paneWidth: 700,
 	stackPanes: true,
@@ -43,7 +43,7 @@ const LIMITS = {
 	graphDepth: GRAPH_DEPTH_LIMITS,
 };
 
-export function sanitizeSettings(raw: Partial<FootPrintsSettings> | null | undefined): FootPrintsSettings {
+export function sanitizeSettings(raw: Partial<AriadneSettings> | null | undefined): AriadneSettings {
 	const s = { ...DEFAULT_SETTINGS, ...(raw ?? {}) };
 	const bool = (v: unknown, fallback: boolean) => (typeof v === "boolean" ? v : fallback);
 	return {
@@ -65,8 +65,8 @@ function clampNumber(value: unknown, range: { min: number; max: number }, fallba
 	return Math.min(range.max, Math.max(range.min, Math.round(n)));
 }
 
-export class FootPrintsSettingTab extends PluginSettingTab {
-	constructor(app: App, private plugin: FootPrintsPlugin) {
+export class AriadneSettingTab extends PluginSettingTab {
+	constructor(app: App, private plugin: AriadnePlugin) {
 		super(app, plugin);
 	}
 

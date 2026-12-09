@@ -1,8 +1,8 @@
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import { visibleLeaf } from "../types";
 import { closePanesAfter, paneIndexOf, rootPanes } from "../workspace/panes";
 
-export function registerCommands(plugin: FootPrintsPlugin): void {
+export function registerCommands(plugin: AriadnePlugin): void {
 	const { workspace } = plugin.app;
 
 	const activeIndex = (): number => {

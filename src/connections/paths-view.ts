@@ -1,10 +1,10 @@
 import { debounce, ItemView, Keymap, Menu, setIcon, TFile, ViewStateResult, WorkspaceLeaf } from "obsidian";
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import { pickNote } from "./note-suggest";
 import { findNotePaths, NotePath, StepKind } from "./paths";
 import { baseName } from "./tree";
 
-export const PATHS_VIEW_TYPE = "foot-prints-paths";
+export const PATHS_VIEW_TYPE = "ariadne-paths";
 
 /** More than this is too many to read. */
 const MAX_PATHS = 100;
@@ -41,7 +41,7 @@ export class PathsView extends ItemView {
 	private statusEl: HTMLElement;
 	private requestRender = debounce(() => this.renderPaths(), 300, true);
 
-	constructor(leaf: WorkspaceLeaf, private plugin: FootPrintsPlugin) {
+	constructor(leaf: WorkspaceLeaf, private plugin: AriadnePlugin) {
 		super(leaf);
 	}
 
@@ -266,7 +266,7 @@ function clampExtra(n: number): number {
 }
 
 /** Show the paths from one note to another, reusing an open paths tab if there is one. */
-export async function showPaths(plugin: FootPrintsPlugin, from: string, to: string): Promise<void> {
+export async function showPaths(plugin: AriadnePlugin, from: string, to: string): Promise<void> {
 	const { workspace } = plugin.app;
 	const existing = workspace.getLeavesOfType(PATHS_VIEW_TYPE)[0];
 	if (existing) {

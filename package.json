@@ -1,6 +1,6 @@
 {
-	"name": "foot-prints",
-	"version": "1.1.2",
+	"name": "ariadne",
+	"version": "2.0.0",
 	"description": "Open linked notes side by side in a sideways expanding stack of panes, inspired by Tangent.",
 	"main": "main.js",
 	"type": "module",
@@ -11,7 +11,7 @@
 		"lint": "eslint ."
 	},
 	"keywords": [],
-	"license": "0-BSD",
+	"license": "MIT",
 	"devDependencies": {
 		"@types/node": "^16.11.6",
 		"esbuild": "0.25.5",

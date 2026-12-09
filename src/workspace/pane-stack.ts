@@ -1,5 +1,5 @@
 import { WorkspaceLeaf } from "obsidian";
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import { itemEl, visibleLeaf } from "../types";
 import { paneIndexOf, rootPanes } from "./panes";
 
@@ -29,7 +29,7 @@ export class PaneStack {
 	private panes: PaneInfo[] = [];
 	private frame: number | null = null;
 
-	constructor(private plugin: FootPrintsPlugin) {}
+	constructor(private plugin: AriadnePlugin) {}
 
 	load(): void {
 		const { workspace } = this.plugin.app;
@@ -45,7 +45,7 @@ export class PaneStack {
 		);
 		// Scroll events don't bubble, so listen in the capture phase.
 		this.plugin.registerDomEvent(
-			document,
+			activeDocument,
 			"scroll",
 			(evt) => {
 				if (evt.target === this.rootEl) this.scheduleStackingUpdate();

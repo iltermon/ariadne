@@ -1,17 +1,17 @@
 import { requireApiVersion, TFile } from "obsidian";
-import type FootPrintsPlugin from "../main";
+import type AriadnePlugin from "../main";
 import { CONNECTIONS_VIEW_TYPE, ConnectionsView } from "./connections-view";
 import { pickNote } from "./note-suggest";
 import { PATHS_VIEW_TYPE, PathsView, showPaths } from "./paths-view";
 
 /** The connections view: the view, a command and a note context-menu item. */
-export function registerConnections(plugin: FootPrintsPlugin): void {
+export function registerConnections(plugin: AriadnePlugin): void {
 	const { workspace } = plugin.app;
 	plugin.registerView(CONNECTIONS_VIEW_TYPE, (leaf) => new ConnectionsView(leaf, plugin));
-	plugin.registerHoverLinkSource(CONNECTIONS_VIEW_TYPE, { display: "Foot Prints connections", defaultMod: false });
+	plugin.registerHoverLinkSource(CONNECTIONS_VIEW_TYPE, { display: "Ariadne connections", defaultMod: false });
 
 	plugin.registerView(PATHS_VIEW_TYPE, (leaf) => new PathsView(leaf, plugin));
-	plugin.registerHoverLinkSource(PATHS_VIEW_TYPE, { display: "Foot Prints paths", defaultMod: false });
+	plugin.registerHoverLinkSource(PATHS_VIEW_TYPE, { display: "Ariadne paths", defaultMod: false });
 
 	plugin.addCommand({
 		id: "find-paths",
@@ -74,7 +74,7 @@ export function registerConnections(plugin: FootPrintsPlugin): void {
 }
 
 /** Show the connections of `path`, reusing an open connections tab if there is one. */
-export async function showConnections(plugin: FootPrintsPlugin, path: string): Promise<void> {
+export async function showConnections(plugin: AriadnePlugin, path: string): Promise<void> {
 	const { workspace } = plugin.app;
 	const existing = workspace.getLeavesOfType(CONNECTIONS_VIEW_TYPE)[0];
 	if (existing) {
