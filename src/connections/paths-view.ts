@@ -1,5 +1,7 @@
 import { debounce, ItemView, Keymap, Menu, setIcon, TFile, ViewStateResult, WorkspaceLeaf } from "obsidian";
 import type AriadnePlugin from "../main";
+import { ExclusionModal } from "./exclusion-settings";
+import { exclusionTest, ruleFor } from "./exclusions";
 import { pickNote } from "./note-suggest";
 import { findNotePaths, NotePath, StepKind } from "./paths";
 import { baseName } from "./tree";
@@ -17,6 +19,8 @@ export interface PathsState {
 	directed: boolean;
 	/** Also show paths up to this many steps longer than the shortest. */
 	extra: number;
+	/** Walk around the notes excluded in settings. */
+	useExclusions: boolean;
 }
 
 const STEP_ICON: Record<StepKind, string> = { out: "arrow-right", in: "arrow-left", both: "arrow-left-right" };
@@ -32,11 +36,12 @@ const STEP_LABEL: Record<StepKind, string> = {
  */
 export class PathsView extends ItemView {
 	// Member names must not shadow Obsidian's View internals (open, close, state, …).
-	private paths: PathsState = { from: "", to: "", directed: false, extra: 0 };
+	private paths: PathsState = { from: "", to: "", directed: false, extra: 0, useExclusions: true };
 	private bodyEl: HTMLElement;
 	private fromEl: HTMLElement;
 	private toEl: HTMLElement;
 	private directedEl: HTMLInputElement;
+	private exclusionsEl: HTMLInputElement;
 	private extraEl: HTMLElement;
 	private statusEl: HTMLElement;
 	private requestRender = debounce(() => this.renderPaths(), 300, true);
@@ -68,6 +73,7 @@ export class PathsView extends ItemView {
 		if (typeof s.to === "string") this.paths.to = s.to;
 		if (typeof s.directed === "boolean") this.paths.directed = s.directed;
 		if (typeof s.extra === "number") this.paths.extra = clampExtra(s.extra);
+		if (typeof s.useExclusions === "boolean") this.paths.useExclusions = s.useExclusions;
 		this.renderPaths();
 		await super.setState(state, result);
 	}
@@ -94,6 +100,11 @@ export class PathsView extends ItemView {
 
 	async onClose(): Promise<void> {
 		this.requestRender.cancel();
+	}
+
+	/** Search again, e.g. after the exclusions changed. */
+	refresh(): void {
+		this.renderPaths();
 	}
 
 	/** Show the paths between two other notes, keeping the options. */
@@ -132,6 +143,18 @@ export class PathsView extends ItemView {
 		directed.appendText("Follow link direction");
 		this.directedEl.addEventListener("change", () => this.applyChange({ directed: this.directedEl.checked }));
 
+		const exclusions = bar.createDiv({ cls: "fp-connections-ancestors" });
+		const label = exclusions.createEl("label", {
+			cls: "fp-connections-ancestors",
+			attr: { "aria-label": "Don't pass through the notes excluded in settings" },
+		});
+		this.exclusionsEl = label.createEl("input", { type: "checkbox" });
+		label.appendText("Skip excluded");
+		this.exclusionsEl.addEventListener("change", () => this.applyChange({ useExclusions: this.exclusionsEl.checked }));
+		const edit = exclusions.createEl("button", { cls: "clickable-icon", attr: { "aria-label": "Choose excluded notes" } });
+		setIcon(edit, "settings-2");
+		edit.addEventListener("click", () => new ExclusionModal(this.app, this.plugin).open());
+
 		this.statusEl = bar.createDiv({ cls: "fp-connections-status" });
 	}
 
@@ -149,11 +172,12 @@ export class PathsView extends ItemView {
 
 	private renderPaths(): void {
 		if (!this.bodyEl) return;
-		const { from, to, directed, extra } = this.paths;
+		const { from, to, directed, extra, useExclusions } = this.paths;
 		renderEnd(this.fromEl, from, "Choose a note");
 		renderEnd(this.toEl, to, "Choose a note");
 		this.extraEl.setText(String(extra));
 		this.directedEl.checked = directed;
+		this.exclusionsEl.checked = useExclusions;
 		(this.leaf as unknown as { updateHeader?: () => void }).updateHeader?.();
 
 		const body = this.bodyEl;
@@ -166,12 +190,15 @@ export class PathsView extends ItemView {
 		if (!exists(from) || !exists(to)) return void empty("One of these notes no longer exists.");
 		if (from === to) return void empty("Choose two different notes.");
 
-		const result = findNotePaths(this.app, from, to, { directed, extra, maxPaths: MAX_PATHS });
+		const skip = useExclusions ? exclusionTest(this.app, this.plugin.settings) : undefined;
+		const result = findNotePaths(this.app, from, to, { directed, extra, maxPaths: MAX_PATHS, skip });
 		if (result.shortest === null) {
+			const hints: string[] = [];
+			if (directed) hints.push("Turn off \"Follow link direction\" to use backlinks too.");
+			if (skip) hints.push("Turn off \"Skip excluded\" to pass through excluded notes.");
 			return void empty(
-				directed
-					? "No links lead from the first note to the second. Turn off \"Follow link direction\" to use backlinks too."
-					: "These notes aren't connected by links.",
+				(directed ? "No links lead from the first note to the second." : "These notes aren't connected by links.") +
+					(hints.length ? " " + hints.join(" ") : ""),
 			);
 		}
 		const count = result.paths.length;
@@ -228,6 +255,14 @@ export class PathsView extends ItemView {
 		});
 	}
 
+	/** Add the note to the excluded notes, and search again without it. */
+	private async exclude(path: string): Promise<void> {
+		const rule = ruleFor(path);
+		const { pathExcludes } = this.plugin.settings;
+		if (!pathExcludes.includes(rule)) await this.plugin.updateSettings({ pathExcludes: [...pathExcludes, rule] });
+		if (!this.paths.useExclusions) this.applyChange({ useExclusions: true });
+	}
+
 	private showMenu(path: string, upTo: string[], evt: MouseEvent): void {
 		const file = this.app.vault.getAbstractFileByPath(path);
 		if (!(file instanceof TFile)) return;
@@ -244,6 +279,9 @@ export class PathsView extends ItemView {
 			);
 			menu.addItem((item) =>
 				item.setTitle("Find paths to here").setIcon("route").onClick(() => this.applyChange({ to: path })),
+			);
+			menu.addItem((item) =>
+				item.setTitle("Exclude from paths").setIcon("ban").onClick(() => void this.exclude(path)),
 			);
 		}
 		menu.showAtMouseEvent(evt);
@@ -280,4 +318,11 @@ export async function showPaths(plugin: AriadnePlugin, from: string, to: string)
 	await leaf.setViewState({ type: PATHS_VIEW_TYPE, state: { from, to }, active: true });
 	await workspace.revealLeaf(leaf);
 	workspace.setActiveLeaf(leaf, { focus: true });
+}
+
+/** Search every open Paths view again, e.g. after the exclusions changed. */
+export function refreshPathViews(plugin: AriadnePlugin): void {
+	for (const leaf of plugin.app.workspace.getLeavesOfType(PATHS_VIEW_TYPE)) {
+		if (leaf.view instanceof PathsView) leaf.view.refresh();
+	}
 }

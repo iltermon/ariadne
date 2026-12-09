@@ -2,6 +2,7 @@ import { debounce, Platform, Plugin, WorkspaceLeaf } from "obsidian";
 import { registerCommands } from "./commands";
 import { registerFolders } from "./folders";
 import { registerConnections } from "./connections";
+import { refreshPathViews } from "./connections/paths-view";
 import { openPaths, openTrail } from "./history/open-trail";
 import { HistoryRecorder } from "./history/recorder";
 import { loadLegacyData } from "./migration";
@@ -60,6 +61,7 @@ export default class AriadnePlugin extends Plugin {
 		this.history.prune(this.settings.historyDays);
 		await this.persist();
 		this.paneStack.refresh();
+		refreshPathViews(this);
 	}
 
 	async openOverview(): Promise<void> {
